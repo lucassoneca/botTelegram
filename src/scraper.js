@@ -59,19 +59,29 @@ const ALLOWED_CATEGORIES = {
   ]
 };
 
+function normalize(text) {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+// Compara palavras inteiras (com plural opcional): por trecho, "bota" casaria com
+// "botão" e "saia" com "ensaiada". Termos como "rx 6" são prefixos de modelo (RX 6600).
+const CATEGORY_PATTERNS = Object.entries(ALLOWED_CATEGORIES).map(([category, keywords]) => {
+  const terms = keywords.map((kw) => {
+    const term = normalize(kw).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return /^rx \d$/.test(kw) ? `${term}\\d*` : `${term}s?`;
+  });
+  return { category, pattern: new RegExp(`(?<![a-z0-9])(?:${terms.join('|')})(?![a-z0-9])`) };
+});
+
 /**
  * Verifica se o título do produto pertence a uma das categorias permitidas
  */
 function matchesAllowedCategory(title) {
   if (!title) return { match: false, category: null };
-  const lower = title.toLowerCase();
+  const normalized = normalize(title);
 
-  for (const [category, keywords] of Object.entries(ALLOWED_CATEGORIES)) {
-    for (const kw of keywords) {
-      if (lower.includes(kw)) {
-        return { match: true, category };
-      }
-    }
+  for (const { category, pattern } of CATEGORY_PATTERNS) {
+    if (pattern.test(normalized)) return { match: true, category };
   }
 
   return { match: false, category: null };
@@ -241,6 +251,7 @@ async function fetchProductDetails(url) {
 }
 
 module.exports = {
+  extractProductId,
   fetchDeals,
   fetchProductDetails,
   attachAffiliateTag,

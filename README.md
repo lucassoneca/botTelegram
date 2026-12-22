@@ -4,6 +4,28 @@ Bot inteligente para o Telegram que monitora automaticamente promoções do **Me
 
 ---
 
+## 👀 Exemplos
+
+![Prévia de duas mensagens geradas pelo bot](docs/previa-mensagens.png)
+
+Veja as mensagens no terminal, sem token nem internet, com produtos fictícios:
+
+```bash
+npm install
+npm run exemplo
+```
+
+| Título encontrado | Resultado |
+| :--- | :--- |
+| Placa de Vídeo RTX 4060 8GB | Publica em Hardware |
+| Kit 10 Cuecas Boxer Masculinas | Publica em Roupas |
+| Creatina 300g com 5% de desconto | Ignora: abaixo do desconto mínimo |
+| Botão de Acionamento Elétrico | Ignora: fora das categorias |
+
+Os testes cobrem esses filtros, a leitura da página e o histórico: `npm test`.
+
+---
+
 ## ✨ Funcionalidades
 
 - 🔄 **Monitoramento Automático:** Varre continuamente as páginas de ofertas do Mercado Livre.
