@@ -8,8 +8,9 @@ const {
   attachAffiliateTag,
   extractProductId,
   fetchDeals,
-  matchesAllowedCategory,
-} = require('../src/scraper');
+  isMercadoLivreUrl,
+} = require('../src/client/mercadoLivre');
+const { matchesAllowedCategory } = require('../src/service/categories');
 
 describe('filtro de categorias', () => {
   const accepted = [
@@ -60,7 +61,7 @@ describe('links', () => {
 });
 
 describe('leitura da página de ofertas', () => {
-  const html = fs.readFileSync(path.join(__dirname, 'fixtures/ofertas.html'), 'utf8');
+  const html = fs.readFileSync(path.join(__dirname, '../examples/ofertas.html'), 'utf8');
   const original = config.affiliateTag;
 
   beforeEach(() => (config.affiliateTag = 'matt_tool=1'));
@@ -96,4 +97,26 @@ describe('leitura da página de ofertas', () => {
     });
     assert.equal((await fetchDeals(10, 2)).length, 2);
   });
+});
+
+test('só aceita links do domínio do Mercado Livre', () => {
+  assert.ok(isMercadoLivreUrl('https://produto.mercadolivre.com.br/MLB-1'));
+  for (const url of [
+    'https://outro.site/?mercadolivre.com',
+    'https://mercadolivre.com.br.outro.site/x',
+    'https://falsomercadolivre.com/x',
+    'http://localhost/mercadolivre.com',
+    'texto',
+  ]) {
+    assert.equal(isMercadoLivreUrl(url), false, url);
+  }
+});
+
+test('página de verificação, sem produtos, devolve lista vazia e avisa', async () => {
+  const get = mock.method(axios, 'get', async () => ({ data: '<title>Mercado Livre</title>' }));
+  const warn = mock.method(console, 'warn', () => {});
+  assert.deepEqual(await fetchDeals(10, 3), []);
+  assert.equal(get.mock.callCount(), 1);
+  assert.match(warn.mock.calls[0].arguments[0], /sem produtos/);
+  mock.restoreAll();
 });

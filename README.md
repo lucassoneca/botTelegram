@@ -22,7 +22,22 @@ npm run exemplo
 | Creatina 300g com 5% de desconto | Ignora: abaixo do desconto mínimo |
 | Botão de Acionamento Elétrico | Ignora: fora das categorias |
 
-Os testes cobrem esses filtros, a leitura da página e o histórico: `npm test`.
+Os testes cobrem os filtros, a leitura da página, o histórico, as permissões e o painel: `npm test`.
+
+### Painel
+
+![Painel com as ofertas e a mensagem do canal](docs/painel.png)
+
+Mostra a situação do bot, as ofertas que passam no filtro, como cada mensagem chega no canal e as últimas publicadas. É só de leitura: nada nele publica.
+
+```bash
+npm run build     # compila as telas (uma vez)
+npm run painel    # abre só o painel, sem token e sem Telegram
+```
+
+Abra http://localhost:8086. Com `npm start`, o painel abre junto com o bot.
+
+> ⚠️ O Mercado Livre pode responder com uma verificação de acesso no lugar das ofertas. Quando isso acontece, o bot avisa no terminal e não publica nada, e o painel mostra produtos fictícios. O caminho estável é a [API oficial do Mercado Livre](https://developers.mercadolivre.com.br), que exige cadastro.
 
 ---
 
@@ -44,11 +59,13 @@ Estes comandos podem ser enviados diretamente no bate-papo privado com o seu bot
 | Comando | Descrição | Exemplo de Uso |
 | :--- | :--- | :--- |
 | **`/start`** | Inicia o bot, exibe mensagem de boas-vindas e a lista de comandos. | `/start` |
-| **`/status`** | Consulta o status das configurações ativas (canal, intervalo, categorias, etc.). | `/status` |
-| **`/id`** | Identifica o ID numérico do chat atual (essencial para configurar canais e grupos). | `/id` |
+| **`/status`** 🔒 | Consulta o status das configurações ativas (canal, intervalo, categorias, etc.). | `/status` |
+| **`/id`** | Mostra o seu ID e o ID do chat atual (para configurar administradores, canais e grupos). | `/id` |
 | **`/testar`** | Busca uma oferta real no Mercado Livre e envia uma prévia no seu chat privado. | `/testar` |
-| **`/postar <link>`** | Extrai os dados de um produto específico e publica imediatamente no canal oficial. | `/postar https://produto.mercadolivre.com.br/...` |
+| **`/postar <link>`** 🔒 | Extrai os dados de um produto específico e publica imediatamente no canal oficial. | `/postar https://produto.mercadolivre.com.br/...` |
 | **Envio Direto de Link** | Cole qualquer link do Mercado Livre no privado para gerar prévia com botão de envio rápido. | *Basta colar o link no chat* |
+
+🔒 Só para quem está em `TELEGRAM_ADMIN_IDS`. O botão **Publicar no Canal** também. Para se tornar administrador, mande `/id` ao bot e coloque o número no `.env`.
 
 ---
 
@@ -128,13 +145,27 @@ Para evitar sobrecarregar o canal com ofertas repetidas, o bot mantém um regist
 ├── .gitignore            # Proteção de credenciais e dependências
 ├── package.json          # Dependências e scripts do Node.js
 ├── README.md             # Documentação do projeto
-└── src/
-    ├── config.js         # Validação e leitura de variáveis de ambiente
-    ├── formatter.js      # Formatação estética das mensagens em HTML
-    ├── index.js          # Inicialização do bot, comandos e rotina de busca
-    ├── scraper.js        # Extrator e filtro de categorias do Mercado Livre
-    └── storage.js        # Armazenamento e controle de duplicidade de ofertas
+├── src/
+│   ├── index.js          # Liga o bot, a rotina de busca e o painel
+│   ├── server.js         # Servidor do painel
+│   ├── config.js         # Leitura das variáveis de ambiente
+│   ├── bot/              # Comandos do Telegram e formato das mensagens
+│   ├── controller/       # Rotas da API do painel
+│   ├── service/          # Regras: categorias, publicação e rotina automática
+│   ├── client/           # Leitura das páginas do Mercado Livre
+│   └── repository/       # Histórico de ofertas publicadas
+└── frontend/src/         # Telas do painel (React e TypeScript)
 ```
+
+### Onde mexer
+
+| Para mudar | Abra |
+| :--- | :--- |
+| Categorias e palavras do filtro | `src/service/categories.js` |
+| Texto da mensagem | `src/bot/formatter.js` |
+| Comandos e permissões | `src/bot/commands.js` |
+| Leitura da página, se o Mercado Livre mudar o layout | `src/client/mercadoLivre.js` |
+| Telas do painel | `frontend/src/components` |
 
 ---
 
@@ -160,6 +191,9 @@ TELEGRAM_BOT_TOKEN=seu_bot_token_aqui
 
 # Canal ou grupo de destino (@username ou ID numérico)
 TELEGRAM_CHAT_ID=@seu_canal_de_ofertas
+
+# Quem pode publicar, separado por vírgula (mande /id para o bot)
+TELEGRAM_ADMIN_IDS=123456789
 
 # Parâmetros de rastreamento de afiliado do Mercado Livre
 MERCADO_LIVRE_AFFILIATE_TAG=matt_tool=12345678&matt_tool_id=12345678&matt_word=seu_usuario&source=affiliate-profile&forceInApp=true

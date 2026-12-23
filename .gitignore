@@ -1,6 +1,6 @@
 # Dependencies
 node_modules/
-package-lock.json
+dist/
 
 # Environment variables (CRÍTICO: nunca subir para o GitHub)
 .env

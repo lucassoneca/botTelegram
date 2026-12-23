@@ -6,8 +6,8 @@ const path = require('node:path');
 
 // Pasta temporária: os testes nunca tocam no histórico real do bot.
 process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'bot-ofertas-'));
-const { isPosted, markAsPosted } = require('../src/storage');
-const { formatDealMessage } = require('../src/formatter');
+const { isPosted, markAsPosted } = require('../src/repository/postedDeals');
+const { formatDealMessage } = require('../src/bot/formatter');
 after(() => fs.rmSync(process.env.DATA_DIR, { recursive: true, force: true }));
 
 test('escapa HTML do título, que vem de terceiros', () => {

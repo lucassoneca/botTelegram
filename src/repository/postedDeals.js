@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const DATA_DIR = process.env.DATA_DIR || path.resolve(__dirname, '..', 'data');
+const DATA_DIR = process.env.DATA_DIR || path.resolve(__dirname, '../..', 'data');
 const DB_FILE = path.join(DATA_DIR, 'posted_deals.json');
 const RETENTION_DAYS = 7;
 
@@ -60,7 +60,16 @@ function markAsPosted(dealId, title = '') {
   saveDeals(deals);
 }
 
+/** Últimas ofertas publicadas, da mais nova para a mais antiga */
+function listPosted(limit = 20) {
+  return Object.entries(loadDeals())
+    .map(([id, { title, postedAt }]) => ({ id, title, postedAt }))
+    .sort((a, b) => String(b.postedAt).localeCompare(String(a.postedAt)))
+    .slice(0, limit);
+}
+
 module.exports = {
+  listPosted,
   isPosted,
   markAsPosted,
 };

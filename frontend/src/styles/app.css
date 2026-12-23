@@ -1,0 +1,64 @@
+/* Só deste projeto: a fila de ofertas de um lado e a mensagem do canal do outro. */
+#root { display: grid; grid-template-columns: minmax(0, 1fr); }
+main { width: 100%; max-width: 1200px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 48px) 64px; }
+h2 { font-size: 1.25rem; }
+.apoio { margin: 6px 0 16px; color: var(--texto-mudo); max-width: 60ch; }
+
+.situacao { padding: 8px 0 40px; }
+.marca { font-weight: 700; margin-bottom: 32px; }
+h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 800; letter-spacing: -0.035em; }
+.regra { margin-top: 12px; max-width: 62ch; font-size: 1.125rem; color: var(--texto-mudo); }
+
+/* Fila */
+.fila { display: grid; gap: 40px; }
+.ofertas { border-top: 1px solid var(--borda); }
+.ofertas li { border-bottom: 1px solid var(--borda); }
+.ofertas button {
+  display: grid; grid-template-columns: 5.25rem minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  width: 100%; min-height: 72px; padding: 12px; border: 0; background: none; text-align: left;
+}
+.ofertas button:hover { background: var(--superficie); }
+.ofertas [aria-pressed='true'] { background: var(--superficie); box-shadow: inset 4px 0 var(--laranja); }
+.ofertas button:focus-visible { outline-offset: -3px; }
+.desconto { font-size: 1.625rem; font-weight: 800; letter-spacing: -0.04em; }
+[aria-pressed='true'] .desconto { color: var(--destaque); }
+.oferta-nome { display: grid; gap: 2px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.oferta-nome small { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--texto-mudo); font-weight: 400; font-size: 0.875rem; }
+.ja-publicada { color: var(--sucesso); }
+.preco { white-space: nowrap; }
+
+/* Mensagem do Telegram */
+.previa { scroll-margin-top: 16px; }
+.telegram { display: grid; gap: 4px; max-width: 420px; margin-top: 16px; }
+.balao { background: var(--prata); color: var(--grafite); border-radius: 16px 16px 4px 4px; overflow: hidden; }
+.balao img { display: block; width: 100%; max-height: 280px; object-fit: contain; background: #fff; }
+.balao img[hidden] { display: none; }
+.balao-texto { padding: 14px 16px 16px; white-space: pre-wrap; font-size: 0.9375rem; overflow-wrap: anywhere; }
+.balao-botao {
+  display: grid; place-items: center; min-height: 46px; padding: 8px; border-radius: 4px 4px 16px 16px;
+  background: var(--grafite-borda); color: #f2f3f5; font-weight: 600; font-size: 0.875rem; text-align: center; text-decoration: none;
+}
+.balao-botao:hover { text-decoration: underline; }
+
+/* Teste do filtro e histórico */
+.rodape { display: grid; gap: 48px; margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--borda); }
+.teste { display: grid; gap: 12px; }
+.exemplos { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 4px 0 8px; }
+.exemplos .botao-texto { font-weight: 500; font-size: 0.9375rem; color: var(--texto-mudo); }
+.historico { max-height: 340px; overflow-y: auto; }
+.historico li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--borda); }
+.historico time { color: var(--texto-mudo); }
+
+@media (max-width: 480px) {
+  .ofertas button { grid-template-columns: 4.25rem minmax(0, 1fr); }
+  .desconto { font-size: 1.375rem; }
+  .preco { grid-column: 2; }
+}
+@media (min-width: 600px) {
+  .teste { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+}
+@media (min-width: 900px) {
+  .fila { grid-template-columns: minmax(0, 1fr) 400px; align-items: start; gap: 56px; }
+  .previa { position: sticky; top: 24px; }
+  .rodape { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; }
+}
