@@ -2,6 +2,10 @@
 
 Bot inteligente para o Telegram que monitora automaticamente promoções do **Mercado Livre**, filtra produtos de alto engajamento (**Hardware, Roupas, Calçados e Suplementos**) e publica em canais ou grupos com o seu **link oficial de afiliado**, com formatação profissional (fotos, preços De/Por, descontos e botões interativos).
 
+**[Abrir a demonstração do painel](https://lucas-bot-ofertas.onrender.com)**
+
+A hospedagem é gratuita: a primeira abertura pode levar cerca de 1 minuto. Online, o painel não se conecta ao Telegram e pode mostrar produtos fictícios.
+
 ---
 
 ## 👀 Exemplos
